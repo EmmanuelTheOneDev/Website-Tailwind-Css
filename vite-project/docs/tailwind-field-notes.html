@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Tailwind Field Notes - SHOP.CO homepage</title>
+<style>
+  :root {
+    --ink: #171717;
+    --muted: #555;
+    --line: #e5e5e5;
+    --chip-bg: #f4f4f5;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 13.5px;
+    margin: 0;
+  }
+  @page { size: A4; margin: 16mm 14mm; }
+  main { max-width: 190mm; margin: 0 auto; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 4px; letter-spacing: -0.5px; }
+  .subtitle { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  .meta { color: var(--muted); font-size: 12px; margin-bottom: 28px; }
+  h2 {
+    font-size: 19px; margin: 34px 0 10px; padding-top: 14px;
+    border-top: 2px solid var(--ink); page-break-after: avoid;
+  }
+  h3 { font-size: 15px; margin: 22px 0 6px; page-break-after: avoid; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 12px;
+    background: var(--chip-bg); border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 5px; white-space: nowrap;
+  }
+  pre {
+    background: #111; color: #f5f5f5; border-radius: 8px;
+    padding: 12px 14px; overflow: hidden; font-size: 12px; line-height: 1.5;
+    page-break-inside: avoid;
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 12.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 9px; border-bottom: 1px solid var(--line); }
+  thead th { background: #fafafa; border-bottom: 2px solid var(--ink); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+  tr { page-break-inside: avoid; }
+  td:first-child { white-space: nowrap; }
+  .note {
+    background: #f5f3ff; border-left: 4px solid var(--accent);
+    padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0;
+    page-break-inside: avoid;
+  }
+  .note strong { color: var(--accent); }
+  .toc { background: #fafafa; border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px; }
+  .toc ol { columns: 2; column-gap: 32px; margin: 6px 0; }
+  .toc li { break-inside: avoid; margin: 3px 0; }
+  .two { display: flex; gap: 14px; }
+  .two > div { flex: 1; }
+  h2 { break-after: avoid-page; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Tailwind Field Notes</h1>
+<p class="subtitle">Every class used to build the SHOP.CO homepage &mdash; and what to learn next</p>
+<p class="meta">Companion document for the project in <code>Website Tailwind/vite-project</code> &middot; Tailwind CSS v4 &middot; React 19 + Vite</p>
+
+<div class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li>Anatomy of a Tailwind class</li>
+    <li>The spacing scale</li>
+    <li>Classes used in this project</li>
+    <li>Tailwind v4 theme tokens</li>
+    <li>Patterns used in the homepage</li>
+    <li>Components &amp; concepts to learn next</li>
+    <li>Where to practice</li>
+  </ol>
+</div>
+
+<h2>1. Anatomy of a Tailwind class</h2>
+<p>Every class follows the same shape:</p>
+<pre><code>variant:utility-value/modifier
+
+md:hover:bg-black/80
+│  │     │  │    └── modifier: 80% opacity
+│  │     │  └─────── value: black
+│  │     └────────── utility: background
+│  └──────────────── variant: on hover
+└─────────────────── variant: from the md breakpoint up</code></pre>
+<ul>
+  <li><strong>Utility</strong> &mdash; the one thing it changes: <code>p</code> (padding), <code>text</code>, <code>flex</code>, <code>rounded</code>&hellip;</li>
+  <li><strong>Value</strong> &mdash; usually a token from the scale (<code>4</code> = 1rem), or an arbitrary value in brackets: <code>[1240px]</code>.</li>
+  <li><strong>Variant prefix</strong> &mdash; applies the class only under a condition: screen size (<code>md:</code>), state (<code>hover:</code>), position (<code>first:</code>).</li>
+  <li><strong>Modifier</strong> &mdash; tweaks the value, most often opacity (<code>text-black/60</code>).</li>
+</ul>
+<div class="note"><strong>Key habit:</strong> in Tailwind you compose many tiny classes instead of writing one big CSS rule. Read a className left to right like a sentence: &ldquo;hidden, but flex from <code>md</code> up, centered, with a gap of 6&rdquo;.</div>
+
+<h2>2. The spacing scale</h2>
+<p>Tailwind's spacing unit is <code>0.25rem</code> (4px with default 16px root font size). The number is a multiplier, so the scale is easy to remember:</p>
+<table>
+  <thead><tr><th>Class</th><th>Value</th><th>Pixels</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><code>1</code></td><td>0.25rem</td><td>4px</td><td><code>gap-1</code>, <code>py-1</code> (badge padding)</td></tr>
+    <tr><td><code>2</code></td><td>0.5rem</td><td>8px</td><td><code>py-2</code> (announcement bar)</td></tr>
+    <tr><td><code>3</code></td><td>0.75rem</td><td>12px</td><td><code>gap-3</code>, <code>py-3</code> (inputs)</td></tr>
+    <tr><td><code>4</code></td><td>1rem</td><td>16px</td><td><code>px-4</code> (page gutter), <code>gap-4</code></td></tr>
+    <tr><td><code>5</code></td><td>1.25rem</td><td>20px</td><td><code>gap-5</code> (product grid)</td></tr>
+    <tr><td><code>6</code></td><td>1.5rem</td><td>24px</td><td><code>py-6</code>, <code>gap-6</code></td></tr>
+    <tr><td><code>8</code></td><td>2rem</td><td>32px</td><td><code>mt-8</code>, <code>py-8</code></td></tr>
+    <tr><td><code>10</code></td><td>2.5rem</td><td>40px</td><td><code>py-10</code>, <code>gap-10</code></td></tr>
+    <tr><td><code>12</code></td><td>3rem</td><td>48px</td><td><code>py-12</code>, <code>px-12</code></td></tr>
+    <tr><td><code>16</code></td><td>4rem</td><td>64px</td><td><code>py-16</code>, <code>px-16</code></td></tr>
+    <tr><td><code>20</code></td><td>5rem</td><td>80px</td><td><code>md:py-20</code>, <code>md:-mb-20</code></td></tr>
+    <tr><td><code>24</code></td><td>6rem</td><td>96px</td><td><code>md:pt-24</code></td></tr>
+  </tbody>
+</table>
+<p>Any number works even outside the table (<code>py-9</code> = 36px) because the scale is computed: <code>value × 0.25rem</code>. For anything else use brackets: <code>py-[18px]</code>.</p>
+
+<h2>3. Classes used in this project</h2>
+<p>Grouped by what they do. &ldquo;Where&rdquo; points at the component files in <code>src/components/</code>.</p>
+
+<h3>Layout &amp; positioning</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><code>mx-auto</code></td><td>Equal left/right margin &mdash; centers a block that has a max width</td><td>every section container</td></tr>
+    <tr><td><code>max-w-[1240px]</code></td><td>Arbitrary max-width: never wider than 1240px (the design's content width)</td><td>all containers</td></tr>
+    <tr><td><code>max-w-[550px]</code>, <code>max-w-[650px]</code>, <code>max-w-[250px]</code></td><td>Caps line length for readable text blocks</td><td>Hero, Newsletter, Footer</td></tr>
+    <tr><td><code>w-full</code>, <code>w-auto</code></td><td>Full width vs. natural width (images keep their aspect ratio with <code>w-auto</code>)</td><td>inputs, images</td></tr>
+    <tr><td><code>h-full</code></td><td>Fill the parent's height</td><td>Hero photo on desktop</td></tr>
+    <tr><td><code>h-6</code>, <code>h-10</code></td><td>Fixed heights (icons, logos)</td><td>Brands, Footer</td></tr>
+    <tr><td><code>relative</code></td><td>Positioning context for absolutely positioned children</td><td>Header announcement, Hero, Newsletter</td></tr>
+    <tr><td><code>absolute</code></td><td>Takes the element out of the flow, positioned against the nearest <code>relative</code> parent</td><td>close button, hero photo, stars</td></tr>
+    <tr><td><code>bottom-0</code>, <code>right-0</code>, <code>right-4</code></td><td>Pins the absolute element to an edge</td><td>Hero photo, close button</td></tr>
+    <tr><td><code>z-10</code></td><td>Stacking order &mdash; keeps the newsletter above the footer it overlaps</td><td>Newsletter</td></tr>
+    <tr><td><code>overflow-hidden</code></td><td>Clips anything sticking out (also makes rounded corners actually clip children)</td><td>Hero, product image cards</td></tr>
+    <tr><td><code>overflow-x-auto</code></td><td>Horizontal scroll only when content is too wide</td><td>Testimonials row</td></tr>
+  </tbody>
+</table>
+
+<h3>Flexbox</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><code>flex</code></td><td>Turns the element into a flex container (row by default)</td><td>navbar, stats, cards rows</td></tr>
+    <tr><td><code>flex-col</code></td><td>Stacks children vertically</td><td>Newsletter form, Footer bottom bar</td></tr>
+    <tr><td><code>flex-wrap</code></td><td>Lets children wrap onto new lines when they run out of space</td><td>Brands, Hero stats</td></tr>
+    <tr><td><code>md:flex-nowrap</code></td><td>On desktop keep everything on one line</td><td>Hero stats</td></tr>
+    <tr><td><code>items-center</code></td><td>Centers children on the cross axis (vertically in a row)</td><td>almost everywhere</td></tr>
+    <tr><td><code>justify-center</code>, <code>justify-between</code></td><td>Spaces children on the main axis: center, or pushed apart</td><td>announcement, Brands, footer rows</td></tr>
+    <tr><td><code>flex-1</code></td><td>Grow/shrink to fill the remaining space</td><td>search bar, testimonial cards</td></tr>
+    <tr><td><code>shrink-0</code></td><td>Never shrink, even when space is tight</td><td>envelope icon in the email input</td></tr>
+    <tr><td><code>ml-auto</code></td><td>Auto left margin &mdash; pushes the element to the far right in a flex row</td><td>Header icons</td></tr>
+    <tr><td><code>gap-4</code>, <code>gap-x-10</code>, <code>gap-y-4</code></td><td>Space between children (no margins needed) &mdash; both axes or one axis</td><td>grids, nav, brands</td></tr>
+  </tbody>
+</table>
+
+<h3>Grid</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><code>grid</code></td><td>Turns the element into a CSS grid container</td><td>product lists, style cards, footer</td></tr>
+    <tr><td><code>grid-cols-2</code> / <code>md:grid-cols-4</code></td><td>2 columns on mobile, 4 from <code>md</code> up</td><td>product grid</td></tr>
+    <tr><td><code>md:grid-cols-[1fr_1.68fr]</code></td><td>Custom column widths &mdash; the second column is 1.68× the first</td><td>Browse by dress style</td></tr>
+    <tr><td><code>md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]</code></td><td>Footer: wide logo column + four equal link columns</td><td>Footer</td></tr>
+    <tr><td><code>gap-x-4</code> <code>gap-y-8</code></td><td>Separate horizontal and vertical gaps in a grid</td><td>product grid</td></tr>
+  </tbody>
+</table>
+
+<h3>Spacing utilities</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>px-4</code></td><td>Horizontal padding &mdash; the page gutter on mobile</td></tr>
+    <tr><td><code>py-2</code> / <code>py-6</code> / <code>py-12</code> / <code>md:py-16</code></td><td>Vertical padding &mdash; section rhythm (smaller on mobile, bigger on desktop)</td></tr>
+    <tr><td><code>pt-12</code> / <code>md:pt-24</code></td><td>Padding top only</td></tr>
+    <tr><td><code>pb-2</code> / <code>pb-12</code></td><td>Padding bottom only</td></tr>
+    <tr><td><code>mt-3</code>, <code>mt-6</code>, <code>md:mt-12</code></td><td>Margin top &mdash; space between siblings that are not in a flex/grid</td></tr>
+    <tr><td><code>space-y-4</code></td><td>Adds top margin between all children of a stacked list (footer links)</td></tr>
+    <tr><td><code>md:-mb-20</code></td><td>Negative margin &mdash; pulls the next section up under the newsletter box</td></tr>
+  </tbody>
+</table>
+
+<h3>Typography</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><code>text-xs</code> &rarr; <code>text-5xl</code></td><td>Font size + line height pairs: xs 12px, sm 14, base 16, lg 18, xl 20, 2xl 24, 3xl 30, 4xl 36, 5xl 48</td><td>everywhere</td></tr>
+    <tr><td><code>md:text-[64px]</code>, <code>md:text-[40px]</code></td><td>Arbitrary font sizes for the big headings</td><td>Hero, Newsletter</td></tr>
+    <tr><td><code>font-display</code></td><td>Custom font family defined in <code>index.css</code> (Archivo Black)</td><td>all big headings, logo</td></tr>
+    <tr><td><code>font-medium</code> / <code>font-bold</code></td><td>Font weight 500 / 700</td><td>buttons, names, prices</td></tr>
+    <tr><td><code>uppercase</code></td><td>Transforms text to capitals (design, not content)</td><td>headings, footer column titles</td></tr>
+    <tr><td><code>leading-tight</code>, <code>leading-[1.05]</code></td><td>Line height &mdash; tight for display headings</td><td>Hero, Newsletter</td></tr>
+    <tr><td><code>tracking-[0.18em]</code></td><td>Letter spacing for the small caps column titles</td><td>Footer</td></tr>
+    <tr><td><code>text-center</code></td><td>Centers text</td><td>section headings</td></tr>
+    <tr><td><code>underline underline-offset-2</code></td><td>Underline with breathing room below the text</td><td>announcement link</td></tr>
+    <tr><td><code>line-through</code></td><td>Strikethrough old price</td><td>product cards</td></tr>
+    <tr><td><code>text-black/60</code></td><td>Black at 60% opacity &mdash; the muted gray text color used across the design</td><td>paragraphs</td></tr>
+    <tr><td><code>text-black/40</code></td><td>Even lighter gray &mdash; placeholders, old prices</td><td>inputs, prices</td></tr>
+    <tr><td><code>text-white</code></td><td>White text on dark backgrounds</td><td>announcement, newsletter</td></tr>
+    <tr><td><code>placeholder:text-black/40</code></td><td>Styles the input placeholder only</td><td>search, email inputs</td></tr>
+  </tbody>
+</table>
+
+<h3>Colors &amp; backgrounds</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>bg-black</code>, <code>bg-white</code></td><td>Named color backgrounds</td></tr>
+    <tr><td><code>bg-transparent</code></td><td>No background &mdash; inputs inherit the parent's</td></tr>
+    <tr><td><code>bg-[#F2F0F1]</code></td><td>The hero's warm light gray</td></tr>
+    <tr><td><code>bg-[#F0F0F0]</code></td><td>Search bar, dress-style panel, footer</td></tr>
+    <tr><td><code>bg-[#F0EEED]</code></td><td>Product image card background</td></tr>
+    <tr><td><code>bg-[#FFEBEB]</code></td><td>Light pink discount badge background</td></tr>
+    <tr><td><code>text-[#FF3333]</code></td><td>Red discount text</td></tr>
+  </tbody>
+</table>
+<p>Colors can also be defined as theme tokens (like the fonts in <code>index.css</code>) so you get <code>bg-brand-pink</code> instead of <code>bg-[#FFEBEB]</code>.</p>
+
+<h3>Borders, radius &amp; dividers</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>border</code></td><td>1px border on all sides (needs a color: default is currentColor)</td></tr>
+    <tr><td><code>border-black/10</code></td><td>Subtle 10% black border &mdash; the &ldquo;hairline&rdquo; used on cards and dividers</td></tr>
+    <tr><td><code>rounded-full</code></td><td>Fully rounded pill / circle (buttons, search, badges)</td></tr>
+    <tr><td><code>rounded-[20px]</code></td><td>Arbitrary radius for cards</td></tr>
+    <tr><td><code>rounded-[40px]</code></td><td>Big soft radius for the dress-style panel</td></tr>
+    <tr><td><code>md:divide-x</code></td><td>Adds borders <em>between</em> children only (not on the ends) &mdash; the vertical lines in the stats row</td></tr>
+    <tr><td><code>md:divide-black/10</code></td><td>Color of those dividers</td></tr>
+  </tbody>
+</table>
+
+<h3>Images &amp; media</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>aspect-square</code></td><td>Forces a 1:1 box &mdash; product photos stay square while the card width changes</td></tr>
+    <tr><td><code>object-cover</code></td><td>Image fills its box, cropping the overflow (no distortion)</td></tr>
+    <tr><td><code>object-contain</code></td><td>Image fits entirely inside, possibly with empty space</td></tr>
+    <tr><td><code>h-full w-auto</code></td><td>Scale by height, keep the natural aspect ratio &mdash; the hero photo</td></tr>
+  </tbody>
+</table>
+
+<h3>States, interaction &amp; transitions</h3>
+<table>
+  <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>hover:bg-black</code> + <code>hover:text-white</code></td><td>On hover, invert an outlined button</td></tr>
+    <tr><td><code>hover:bg-black/80</code>, <code>hover:bg-white/80</code></td><td>On hover, darken/lighten by opacity</td></tr>
+    <tr><td><code>hover:text-black</code></td><td>Footer links darken on hover</td></tr>
+    <tr><td><code>cursor-pointer</code></td><td>Hand cursor for clickable elements</td></tr>
+    <tr><td><code>transition</code></td><td>Animates color/background/transform changes (&asymp;150ms ease)</td></tr>
+    <tr><td><code>outline-none</code></td><td>Removes the default focus outline on inputs &mdash; pair with your own focus style (<code>focus:ring-2</code>) for accessibility</td></tr>
+  </tbody>
+</table>
+
+<h3>Responsive prefixes (mobile-first)</h3>
+<p>Unprefixed classes apply everywhere. A prefix applies <em>from that width up</em>. So <code>grid-cols-2 md:grid-cols-4</code> means: 2 columns by default, 4 from 768px.</p>
+<table>
+  <thead><tr><th>Prefix</th><th>Min width</th><th>Typical device</th></tr></thead>
+  <tbody>
+    <tr><td>(none)</td><td>0</td><td>phone</td></tr>
+    <tr><td><code>sm:</code></td><td>640px</td><td>large phone</td></tr>
+    <tr><td><code>md:</code></td><td>768px</td><td>tablet / small laptop &mdash; the main breakpoint in this project</td></tr>
+    <tr><td><code>lg:</code></td><td>1024px</td><td>laptop</td></tr>
+    <tr><td><code>xl:</code></td><td>1280px</td><td>desktop</td></tr>
+    <tr><td><code>2xl:</code></td><td>1536px</td><td>large desktop</td></tr>
+  </tbody>
+</table>
+
+<h3>Arbitrary values &amp; custom variants</h3>
+<p>Square brackets accept <em>any</em> CSS value when the scale doesn't have what you need:</p>
+<table>
+  <thead><tr><th>Class</th><th>Generated CSS</th></tr></thead>
+  <tbody>
+    <tr><td><code>max-w-[1240px]</code></td><td><code>max-width: 1240px</code></td></tr>
+    <tr><td><code>text-[64px]</code></td><td><code>font-size: 64px</code></td></tr>
+    <tr><td><code>tracking-[0.18em]</code></td><td><code>letter-spacing: 0.18em</code></td></tr>
+    <tr><td><code>[&amp;::-webkit-scrollbar]:hidden</code></td><td>Hides the scrollbar in Chrome/Safari on the testimonial row &mdash; <code>&amp;</code> means &ldquo;this element&rdquo;</td></tr>
+    <tr><td><code>[scrollbar-width:none]</code>, <code>[-ms-overflow-style:none]</code></td><td>The same for Firefox and old Edge</td></tr>
+    <tr><td><code>md:first:pl-0</code></td><td>Stacked variants: on desktop, only for the first child, remove left padding</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Tailwind v4 theme tokens</h2>
+<p>This project is on Tailwind v4, which is configured in CSS instead of a JS config file. In <code>src/index.css</code>:</p>
+<pre><code>@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+}</code></pre>
+<ul>
+  <li><code>@theme</code> variables become both CSS variables and new utilities: <code>--font-display</code> generates the <code>font-display</code> class.</li>
+  <li>Namespaces are typed by their prefix: <code>--font-*</code> &rarr; font-family, <code>--color-*</code> &rarr; colors, <code>--spacing-*</code> &rarr; spacing, <code>--radius-*</code> &rarr; radius&hellip;</li>
+  <li>Redefining <code>--font-sans</code> changes the default text font of the whole page.</li>
+</ul>
+<div class="note"><strong>Try it:</strong> add <code>--color-brand: #FF3333;</code> inside <code>@theme</code> and you can write <code>text-brand</code> anywhere.</div>
+
+<h2>5. Patterns used in the homepage</h2>
+
+<h3>The container pattern</h3>
+<pre><code>&lt;div className="mx-auto max-w-[1240px] px-4"&gt; ...content... &lt;/div&gt;</code></pre>
+<p>Centered, capped at the design width, with a gutter so text never touches the screen edge on small devices. Every section in this project starts with it.</p>
+
+<h3>Section rhythm</h3>
+<pre><code>&lt;section className="mx-auto max-w-[1240px] px-4 py-12 md:py-16"&gt;</code></pre>
+<p>Consistent vertical spacing: less on mobile, more on desktop.</p>
+
+<h3>Reusable component with props</h3>
+<pre><code>&lt;ProductSection title="New Arrivals" products={newArrivals} /&gt;
+&lt;ProductSection title="Top Selling" products={topSelling} /&gt;</code></pre>
+<p>One component renders both sections; the data comes from <code>src/data/products.js</code> and the JSX maps over it. This is the React answer to repeating HTML.</p>
+
+<h3>Half-overlap (newsletter on the footer)</h3>
+<pre><code>/* newsletter box */  md:-mb-20   /* pulls the footer up under it */
+/* footer  */         md:pt-24    /* extra top padding so content clears the box */
+/* newsletter box */  relative z-10  /* paints above the footer */</code></pre>
+
+<h3>Image that bleeds to the screen edge</h3>
+<pre><code>&lt;img className="w-full md:absolute md:bottom-0 md:right-0 md:h-full md:w-auto" /&gt;</code></pre>
+<p>On mobile it's just a normal full-width image under the text; on desktop it's absolutely positioned in the hero and scales with its height.</p>
+
+<h3>Scroll row without a visible scrollbar</h3>
+<pre><code>&lt;div className="flex gap-5 overflow-x-auto
+  [-ms-overflow-style:none] [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden"&gt;</code></pre>
+
+<h3>Card + badge recipes</h3>
+<pre><code>/* product image card */
+&lt;div className="overflow-hidden rounded-[20px] bg-[#F0EEED]"&gt;
+  &lt;img className="aspect-square w-full object-cover" /&gt;
+&lt;/div&gt;
+
+/* discount badge */
+&lt;span className="rounded-full bg-[#FFEBEB] px-3 py-1 text-xs font-medium text-[#FF3333]"&gt;-20%&lt;/span&gt;
+
+/* pill button (primary) */
+&lt;button className="rounded-full bg-black px-12 py-4 text-white transition hover:bg-black/80"&gt;
+
+/* pill button (outline) */
+&lt;button className="rounded-full border border-black/10 px-14 py-3.5 font-medium
+  transition hover:bg-black hover:text-white"&gt;</code></pre>
+
+<h2>6. Components &amp; concepts to learn next</h2>
+<p>Roughly in order of usefulness for a small shop site.</p>
+
+<h3>Interactive components</h3>
+<ul>
+  <li><strong>Form inputs with states</strong> &mdash; <code>focus:ring-2 focus:ring-black</code>, <code>disabled:opacity-50</code>, <code>invalid:border-red-500</code>. Then try <code>peer</code>: a sibling input can drive error text: <code>peer-invalid:text-red-500</code>.</li>
+  <li><strong>Buttons with full states</strong> &mdash; <code>hover:</code>, <code>active:scale-95</code>, <code>focus-visible:ring-2</code>, <code>disabled:</code>. A button component with <code>variant</code> props is a great mini-project.</li>
+  <li><strong>Navbar with mobile menu</strong> &mdash; the pattern you already have (<code>hidden md:flex</code>) plus a hamburger button that toggles a panel with React state: <code>className={open ? "block" : "hidden"}</code>.</li>
+  <li><strong>Dropdown</strong> &mdash; either the native <code>&lt;details&gt;</code> element, or a state-driven menu positioned with <code>absolute right-0 mt-2 rounded-xl border bg-white shadow-lg</code>.</li>
+  <li><strong>Modal / dialog</strong> &mdash; overlay <code>fixed inset-0 z-50 bg-black/50</code>, centered card <code>max-w-md rounded-2xl bg-white p-6</code>, close on backdrop click and <kbd>Esc</kbd>. The native <code>&lt;dialog&gt;</code> element gets you a lot for free.</li>
+  <li><strong>Tabs</strong> &mdash; active state via conditional classes: <code>border-b-2 border-black</code> when selected.</li>
+  <li><strong>Accordion</strong> &mdash; again <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code> or state; animate with <code>grid-rows-[0fr] &rarr; grid-rows-[1fr]</code>.</li>
+  <li><strong>Toast / alert</strong> &mdash; <code>fixed bottom-4 right-4 rounded-xl bg-black px-4 py-3 text-white shadow-xl</code>.</li>
+  <li><strong>Tooltip</strong> &mdash; parent <code>group relative</code>, tooltip <code>invisible group-hover:visible absolute ... rounded bg-black px-2 py-1 text-xs text-white</code>.</li>
+  <li><strong>Skeleton loader</strong> &mdash; gray blocks with <code>animate-pulse</code> while data loads.</li>
+  <li><strong>Tables</strong> &mdash; <code>w-full text-left</code>, <code>border-b</code> rows, <code>divide-y</code> for separators.</li>
+</ul>
+
+<h3>Tailwind features worth studying</h3>
+<ul>
+  <li><strong>group / peer variants</strong> &mdash; style a child based on a parent's state: <code>group-hover:underline</code>; or a sibling based on another's state: <code>peer-checked:bg-black</code> (great for custom checkboxes/toggles without JS).</li>
+  <li><strong>Dark mode</strong> &mdash; <code>dark:</code> variants; in v4 configure the strategy in CSS (<code>@custom-variant dark (&amp;:where(.dark, .dark *));</code>) and toggle a <code>dark</code> class on <code>&lt;html&gt;</code>.</li>
+  <li><strong>Animations</strong> &mdash; <code>transition-all duration-300 ease-in-out</code>, <code>animate-spin</code> (loaders), <code>animate-bounce</code>, plus custom keyframes in <code>@theme</code> (<code>--animate-*</code>).</li>
+  <li><strong>Container queries</strong> &mdash; style based on a component's own width instead of the screen: <code>@container</code> on the parent, <code>@md:grid-cols-2</code> on children. Very handy for reusable cards.</li>
+  <li><strong>Transforms</strong> &mdash; <code>hover:scale-105 hover:rotate-1 translate-y-*</code> for subtle card effects.</li>
+  <li><strong>@apply &mdash; use sparingly</strong> &mdash; you can put utilities inside a CSS class (<code>.btn { @apply rounded-full bg-black px-4 py-2 text-white; }</code>), but for React projects prefer extracting a <code>&lt;Button&gt;</code> component: it keeps props, state and classes together.</li>
+  <li><strong>Arbitrary variants</strong> &mdash; <code>[&amp;&gt;img]:rounded-lg</code>, <code>[&amp;:nth-child(2)]:bg-red-50</code>: full CSS selectors inside the class name.</li>
+</ul>
+
+<h3>Component libraries to look at later</h3>
+<ul>
+  <li><strong>shadcn/ui</strong> &mdash; copy-paste Tailwind components (button, dialog, dropdown&hellip;) built on Radix accessibility primitives.</li>
+  <li><strong>Headless UI</strong> &mdash; unstyled accessible components (menu, dialog, combobox) you style yourself with Tailwind.</li>
+  <li><strong>DaisyUI</strong> &mdash; ready-made classes (<code>btn</code>, <code>card</code>) on top of Tailwind; good for prototypes.</li>
+</ul>
+
+<h3>Accessibility habits</h3>
+<ul>
+  <li>Never remove focus styles without replacing them: <code>focus-visible:outline-2 outline-offset-2</code>.</li>
+  <li>Icon-only buttons need a label: <code>aria-label="Cart"</code>.</li>
+  <li>Decorative images get <code>alt=""</code>; meaningful ones describe the image.</li>
+  <li><code>sr-only</code> hides text visually but keeps it for screen readers.</li>
+  <li>Hover styles are not enough for menus &mdash; keyboard focus must work too (<code>focus-within:</code>).</li>
+</ul>
+
+<h2>7. Where to practice</h2>
+<ul>
+  <li><strong>Docs:</strong> tailwindcss.com/docs &mdash; each utility page has an interactive playground at the top.</li>
+  <li><strong>Playground:</strong> play.tailwindcss.com &mdash; paste HTML and see classes in action, good for experiments.</li>
+  <li><strong>This project:</strong> pick one thing and change it &mdash; resize the browser and watch <code>md:</code> classes switch on and off; hover the buttons; try adding <code>dark:</code> classes.</li>
+  <li><strong>Exercise ideas:</strong> build a mobile menu, a dropdown, a modal, then a dark-mode toggle &mdash; each teaches a core Tailwind concept (state variants, positioning, group/peer, dark mode).</li>
+</ul>
+
+</main>
+</body>
+</html>
